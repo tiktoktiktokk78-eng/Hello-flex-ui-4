@@ -1,6 +1,56 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<title>Flex OS 2</title>
-<meta name="claude:search" content="Flex OS 2 is a minimal Android-style phone interface in the browser (sistem operasi web), inspired by HyperOS and Pixel. Boot logo with powered by android, lock screen with stacked clock, flat icons, AOSP three-button navigation, separate notification and control panels, theme and wallpaper customization, app store and About phone page with Android 18 Beta 1.">
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body><style>
+#rcv-link{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));left:10px;text-align:left;color:#fff;font-size:14px;opacity:.85;z-index:5;cursor:pointer;padding:12px;pointer-events:auto;animation:fadeIn 1s 1.2s both}
+#rcv{display:none;position:fixed;inset:0;z-index:100002;background:#000;color:#fff;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:clamp(13px,3.6vw,16px);flex-direction:column;padding:30px 20px;overflow:auto;user-select:none}
+#rcv .rt{font-size:1.5em;font-weight:700;margin-bottom:10px}#rcv .ri{color:#c8c8c8;line-height:1.5;margin-bottom:18px}
+#rcv .rr{padding:14px 12px;border-bottom:1px solid #222;cursor:pointer}#rcv .rr.on{background:#fff;color:#000}
+#rcv .rl{margin:18px 0 0;color:#9be29b;white-space:pre-wrap;font-family:inherit;line-height:1.5}
+
+.boot-lock,.boot-err{display:none}
+.bu .boot-lock{display:flex}.bu .boot-err{display:block}
+.boot-lock{position:absolute;left:0;right:0;justify-content:center;top:calc(45% - min(29cqw,150px) - 30px);opacity:0}
+#boot.run .boot-lock{animation:fadeIn .8s .9s forwards,bootOut .5s 2.3s forwards}
+.boot-err{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));left:10px;color:#ff3b30;font:600 13px/1.4 ui-monospace,Menlo,Consolas,monospace;opacity:0;z-index:5;pointer-events:none}
+#boot.run .boot-err{animation:fadeIn .5s 2.7s forwards}
+.bu #rcv-link{top:calc(44px + env(safe-area-inset-top,0px))}
+#rcv-link{animation:none!important;opacity:1;z-index:10}
+.boot-lock{opacity:1;top:calc(45% - min(29cqw,150px) - 62px)}
+#boot.run .boot-lock{animation:none}
+#boot.run .boot-err{animation:errOn 0s 2.7s forwards}
+@keyframes errOn{to{opacity:1}}
+</style><script>try{if(localStorage.getItem("fx4:unlocked")==="1")document.documentElement.classList.add("bu")}catch(e){}</script><script>(function(){
+function unl(){try{return localStorage.getItem("fx4:unlocked")==="1"}catch(e){return false}}
+function kp(){try{return localStorage.getItem("fx4:keep")==="1"}catch(e){return false}}
+var SC={main:{t:"Android Recovery",i:["Hello Flex UI 4 / Android 14","flex/C71:14/release-keys","Tap an item to select it."],m:[["Wipe data / factory reset","confirm"],["Wipe cache partition","cache"],["Mount /system","mount"],["Reboot to fastbootd","fbd"],["Reboot to bootloader","bl"],["Reboot system now","sys"]]},
+confirm:{t:"Factory data reset",i:["Wipe all user data?","THIS CAN NOT BE UNDONE!"],m:[["No","main"],["Yes -- delete all user data","dowipe"]]},
+fbd:{t:"fastbootd",i:["Fastboot userspace","Hello Flex UI 4 / Flex Phone"],m:[["Reboot system now","sys"],["Enter recovery","main"],["Reboot bootloader","bl"]]},
+bl:{t:"FASTBOOT MODE",i:function(){var a=["Bootloader: "+(unl()?"unlocked":"locked"),"Hello Flex UI 4 / Flex Phone"];if(unl())a.push("Keep Hello Flex UI 4 on reset: "+(kp()?"ON":"OFF"));return a},m:function(){var a=[["Start","sys"],["Recovery mode","main"],["Restart bootloader","bl"]];if(unl()){a.push(["Keep Hello Flex UI 4 on reset: "+(kp()?"ON":"OFF"),"keeptog"]);a.push(["Lock bootloader","lock"])}else a.push(["Unlock bootloader (wipe data!)","unlockc"]);return a}},
+unlockc:{t:"Unlock bootloader",i:function(){return["WARNING: all user data will be erased.","Tick the box to keep Hello Flex UI 4 after resets."]},m:function(){return[[(ck?"[x] ":"[ ] ")+"Make it so it can be used on hello flex ui 4","tog"],["Unlock bootloader (wipe data!)","unlock"],["Cancel","bl"]]}}};
+var el,cur="main",sel=0,busy=false,log="",ck=false;
+function II(){var s=SC[cur];return typeof s.i==="function"?s.i():s.i}
+function M(){var s=SC[cur];return typeof s.m==="function"?s.m():s.m}
+function draw(){el.innerHTML='<div class="rt">'+SC[cur].t+'</div><div class="ri">'+II().join("<br>")+'</div><div>'+M().map(function(m,i){return '<div class="rr'+(i===sel?" on":"")+'" data-i="'+i+'">'+m[0]+'</div>'}).join("")+'</div><pre class="rl">'+log+'</pre>'}
+function run(ls,cb){busy=true;var i=0;(function n(){if(i<ls.length){log+=ls[i++]+"\n";draw();setTimeout(n,520)}else{busy=false;if(cb)cb()}})()}
+function wipe(k){try{var kp=k||(unl()&&localStorage.getItem("fx4:keep")==="1");Object.keys(localStorage).filter(function(z){return /^(flexui4:|flexos2:|fx4:)/.test(z)&&z!=="fx4:unlocked"&&!(kp&&(z==="fx4:updated"||z==="fx4:keep"))}).forEach(function(z){localStorage.removeItem(z)})}catch(e){}}
+function reboot(){el.innerHTML="";setTimeout(function(){location.reload()},700)}
+function act(t){if(busy)return;
+if(SC[t]){if(t==="unlockc")ck=false;cur=t;sel=0;log="";draw();return}
+if(t==="tog"){ck=!ck;draw();return}
+if(t==="keeptog"){try{if(kp())localStorage.removeItem("fx4:keep");else localStorage.setItem("fx4:keep","1")}catch(e){}draw();return}
+if(t==="cache")run(["-- Wiping cache...","Formatting /cache...","Cache wipe complete."]);
+else if(t==="mount")run(["Mounting /system...","/system mounted (read-write)."]);
+else if(t==="dowipe")run(["-- Wiping data...","Formatting /data...","Formatting /metadata...","Data wipe complete."],function(){wipe();cur="main";sel=0;draw()});
+else if(t==="unlock")run(["Unlocking bootloader...","-- Wiping data...","Formatting /data...","Formatting /metadata...","Data wipe complete.","Bootloader unlocked.","Rebooting..."],function(){wipe(ck);try{localStorage.setItem("fx4:unlocked","1");if(ck)localStorage.setItem("fx4:keep","1");else localStorage.removeItem("fx4:keep")}catch(e){}reboot()});
+else if(t==="lock")run(["Locking bootloader...","Bootloader locked.","Rebooting..."],function(){try{localStorage.removeItem("fx4:unlocked");localStorage.removeItem("fx4:keep")}catch(e){}reboot()});
+else if(t==="sys")run(["Rebooting system..."],reboot)}
+function open(){if(!el){el=document.createElement("div");el.id="rcv";document.body.appendChild(el);
+el.addEventListener("click",function(e){var r=e.target.closest(".rr");if(!r||busy)return;sel=+r.dataset.i;draw();var t=M()[sel][1];setTimeout(function(){act(t)},180)})}
+el.style.display="flex";cur="main";sel=0;log="";draw()}
+document.addEventListener("click",function(e){if(e.target.closest&&e.target.closest("#rcv-link"))open()});
+window.__rcv=open;
+document.addEventListener("keydown",function(e){if(!el||el.style.display!=="flex"||busy)return;var n=M().length;
+if(e.key==="ArrowDown"){sel=(sel+1)%n;draw()}else if(e.key==="ArrowUp"){sel=(sel+n-1)%n;draw()}else if(e.key==="Enter")act(M()[sel][1])})})();</script>
+<title>Hello Flex UI 4</title>
+<meta name="claude:search" content="Hello Flex UI 4 is a minimal Android-style phone interface in the browser (sistem operasi web), inspired by HyperOS and Pixel. Boot logo with powered by android, lock screen with stacked clock, flat icons, AOSP three-button navigation, separate notification and control panels, theme and wallpaper customization, app store and About phone page with Android 14.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
@@ -565,10 +615,11 @@ input,textarea{font:inherit;-webkit-user-select:text;user-select:text}
   <section id="oobe" aria-label="Pengaturan awal">
     <div class="oo-bg"><i></i><i></i><i></i></div>
     <div class="oo-s on" data-s="0"><h1 class="oo-hello" id="oo-hello" aria-live="polite">Halo!</h1></div>
-    <div class="oo-s" data-s="1"><h1 class="oo-title">Flex OS 2</h1><p class="oo-sub">Sederhana, cepat, dan milikmu.</p></div>
+    <div class="oo-s" data-s="1"><h1 class="oo-title">Flex OS 4</h1><p class="oo-sub">Sederhana, cepat, dan milikmu.</p></div>
+    <div class="oo-s oo-priv" data-s="4"><h2>Pilih bahasa</h2><div id="oo-langs"></div></div>
     <div class="oo-s oo-priv" data-s="2">
       <h2>Keamanan dan privasi</h2>
-      <p class="oo-lead">Agar Flex OS 2 berjalan dengan baik, kami membutuhkan izin berikut:</p>
+      <p class="oo-lead">Agar Hello Flex UI 4 berjalan dengan baik, kami membutuhkan izin berikut:</p>
       <ul class="oo-list">
         <li><b>Kamera</b><span>Kami akan mengakses kamera untuk mengambil foto dan sketsa.</span></li>
         <li><b>Foto dan penyimpanan</b><span>Kami akan membaca dan menyimpan gambar di galeri perangkat ini.</span></li>
@@ -577,21 +628,36 @@ input,textarea{font:inherit;-webkit-user-select:text;user-select:text}
       <p class="oo-note">Ini hanya simulasi. Tidak ada data yang dikirim ke mana pun.</p>
       <label class="oo-check" for="oo-agree"><input type="checkbox" id="oo-agree"><span class="oo-box"></span><span>Setujui keamanan dan privasi</span></label>
     </div>
-    <div class="oo-s oo-load" data-s="3"><div class="oo-spin"></div><p id="oo-ltxt">Menyiapkan Flex OS 2...</p></div>
+    <div class="oo-s oo-load" data-s="3"><div class="oo-spin"></div><p id="oo-ltxt">Menyiapkan Hello Flex UI 4...</p></div>
     <button class="oo-next" id="oo-next" type="button">Lanjutkan</button>
   </section>
-  <div id="boot"><div class="boot-logo" role="img" aria-label="Flex"></div><div class="boot-pw">powered by android</div></div>
+  <div id="boot"><div class="boot-logo" role="img" aria-label="Flex"></div><div class="boot-pw">powered by android</div><div class="boot-gr">Hello Flex UI</div><div id="rcv-link">Tap here to go to recovery</div><div class="boot-lock"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/></svg></div><div class="boot-err">Bootloader unlocked, Security could not respond</div></div>
   <div id="shut"><button id="shut-btn" aria-label="Nyalakan"></button><p>Flex Test Phone OS dimatikan. Ketuk untuk menyalakan.</p></div>
 </div>
 <button id="fsbtn" aria-label="Layar penuh" title="Layar penuh (F)"></button>
+<style id="fx">
+.boot-gr{position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(30px,10cqw,44px);font-weight:200;color:#fff;opacity:0;white-space:nowrap}
+#boot.run .boot-gr{animation:gin 2s 2.7s ease-in-out 3 both}
+@keyframes gin{0%{opacity:0;filter:blur(18px);letter-spacing:.45em;transform:scale(1.1)}35%,70%{opacity:1;filter:blur(0);letter-spacing:.1em;transform:none}100%{opacity:0;filter:blur(14px);letter-spacing:.18em;transform:scale(.96)}}
+@keyframes bootOut{to{opacity:0;filter:blur(10px)}}
+#boot.run .boot-logo{animation:bootIn 1.4s .25s cubic-bezier(.2,.8,.2,1) forwards,bootOut .5s 2.3s forwards}
+#boot.run .boot-pw{animation:fadeIn 1s 1.2s forwards,bootOut .5s 2.3s forwards}
+.wall{transform:scale(1.12);transition:transform .6s cubic-bezier(.22,.9,.28,1)}.os.has-win .wall{transform:scale(1)}
+.win{transition:transform .52s cubic-bezier(.2,.78,.16,1),clip-path .52s cubic-bezier(.2,.78,.16,1),filter .5s}.win:not(.open){filter:blur(12px)}
+.win.closing,.win.min{filter:blur(14px);transition:transform .4s cubic-bezier(.4,0,.15,1),clip-path .4s cubic-bezier(.4,0,.15,1),opacity .08s linear .34s,filter .4s}
+.st.sl{animation:slL .45s cubic-bezier(.2,.9,.25,1)}.st.sr{animation:slR .4s cubic-bezier(.2,.9,.25,1)}
+@keyframes slL{from{transform:translateX(100%);opacity:.3}}@keyframes slR{from{transform:translateX(-30%);opacity:.3}}
+#oo-langs{display:grid;gap:4px}
+.cm-view,.ph-v,.nt.edit section{animation:slL .45s cubic-bezier(.2,.9,.25,1)}
+</style>
 <script>
 (()=>{
 "use strict";
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const os=$('#os'), home=$('#home'), lockEl=$('#lock'), boot=$('#boot'), winsEl=$('#wins');
 const store={
-  get(k,d){try{const v=localStorage.getItem('flexos2:'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},
-  set(k,v){try{localStorage.setItem('flexos2:'+k,JSON.stringify(v));return true}catch(e){return false}}
+  get(k,d){try{const v=localStorage.getItem('flexui4:'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},
+  set(k,v){try{localStorage.setItem('flexui4:'+k,JSON.stringify(v));return true}catch(e){return false}}
 };
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
@@ -662,6 +728,7 @@ const F=(c,v='--if')=>`var(${v},${c})`;
 const gl=(c,w=6)=>`style="fill:none;stroke:${F(c)};stroke-width:${w};stroke-linecap:round;stroke-linejoin:round"`;
 const fl=(c)=>`style="fill:${F(c)}"`;
 const tile=(bg,body)=>`<svg viewBox="0 0 100 100"><rect width="100" height="100" style="fill:var(--ib,${bg})"/><circle cx="96" cy="2" r="62" fill="#fff" fill-opacity=".13"/><circle cx="4" cy="104" r="46" fill="#000" fill-opacity=".09"/><rect x=".75" y=".75" width="98.5" height="98.5" rx="30" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="1.5"/><g style="filter:drop-shadow(0 2.5px 2.5px rgba(0,0,0,.26))">${body}</g></svg>`;
+const mk48=(bg,b)=>`<svg viewBox="0 0 48 48"><defs><linearGradient id="gg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4285f4"/><stop offset=".45" stop-color="#ea4335"/><stop offset=".75" stop-color="#fbbc05"/><stop offset="1" stop-color="#34a853"/></linearGradient><linearGradient id="gx" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb347"/><stop offset="1" stop-color="#ff5f6d"/></linearGradient></defs><rect width="48" height="48" fill="${bg}"/>${b}</svg>`;
 function iconSVG(id){
   const d=new Date();
   switch(id){
@@ -669,9 +736,11 @@ function iconSVG(id){
   case 'msg':return tile('#3b82f6',`<path ${fl('#ffffff')} transform="translate(26 25) scale(2)" d="M20 2H4a2 2 0 0 0-2 2v18l4-4h14a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2z"/>`);
   case 'cam':return tile('#4b5563',`<rect x="22" y="32" width="56" height="40" rx="10" ${gl('#ffffff',6)}/><circle cx="50" cy="52" r="11" ${gl('#ffffff',6)}/><circle cx="68" cy="41" r="2.600" ${fl('#ffffff')}/>`);
   case 'chrome':return tile('#0ea5a4',`<circle cx="50" cy="50" r="25" ${gl('#ffffff',6)}/><ellipse cx="50" cy="50" rx="10" ry="25" ${gl('#ffffff',5)}/><path d="M25 50h50" ${gl('#ffffff',5)}/>`);
-  case 'google':return tile('#5b6cf0',`<circle cx="45" cy="45" r="19" ${gl('#ffffff',7)}/><path d="M60 60l16 16" ${gl('#ffffff',8)}/>`);
-  case 'youtube':return tile('#ef4a3c',`<circle cx="50" cy="50" r="27" ${gl('#ffffff',6)}/><path d="M44 38v24l20-12z" style="fill:${F('#ffffff')};stroke:${F('#ffffff')};stroke-width:4;stroke-linejoin:round"/>`);
-  case 'play':return tile('#dff5e8',`<rect x="27" y="39" width="46" height="36" rx="8" ${gl('#12804a',6)}/><path d="M38 39v-6a12 12 0 0 1 24 0v6" ${gl('#12804a',6)}/><path d="M46 51v14l12-7z" style="fill:${F('#12804a')};stroke:${F('#12804a')};stroke-width:3;stroke-linejoin:round"/>`);
+  case 'google':return mk48('#fff','<text x="24" y="35" text-anchor="middle" font-size="32" font-weight="700" font-family="Arial" fill="url(#gg)">G</text>');
+  case 'youtube':return mk48('#fff','<rect x="6" y="12" width="36" height="24" rx="8" fill="#f00"/><path d="M20 18v12l10-6z" fill="#fff"/>');
+  case 'play':return mk48('#fff','<path d="M12 8v32l17-16z" fill="#00c3ff"/><path d="M12 8l17 16 6-6z" fill="#00e676"/><path d="M12 40l17-16 6 6z" fill="#ff3d4a"/><path d="M35 18l5 3.5c1 .7 1 1.8 0 2.5L35 30l-6-6z" fill="#ffc400"/>');
+  case 'meet':return mk48('#fff','<rect x="7" y="14" width="22" height="20" rx="4" fill="#00ac47"/><path d="M31 21l10-6v18l-10-6z" fill="#2684fc"/>');
+  case 'flexstore':return mk48('#111','<path d="M15 11h24c-1.5 3-3.5 5-6 5.6H12z" fill="#fff"/><path d="M11 27c2-3.5 5-5 9-5h17c-1 4.5-4 7-8 7h-8l-3 7H8z" fill="#ddd"/>');
   case 'set':return tile('#6b7280',`<circle cx="50" cy="50" r="31" style="fill:none;stroke:${F('#ffffff')};stroke-width:10;stroke-dasharray:8.1 8.1"/><circle cx="50" cy="50" r="25" ${gl('#ffffff',7)}/><circle cx="50" cy="50" r="9" ${gl('#ffffff',6)}/>`);
   case 'calc':return tile('#f59e0b',`<path d="M26 34h16M34 26v16" ${gl('#ffffff',6)}/><path d="M58 34h16" ${gl('#ffffff',6)}/><path d="M28 60l12 12M40 60L28 72" ${gl('#ffffff',6)}/><path d="M58 63h16M58 71h16" ${gl('#ffffff',6)}/>`);
   case 'notes':return tile('#eab308',`<path d="M30 36h40M30 50h40M30 64h24" ${gl('#ffffff',7)}/>`);
@@ -681,7 +750,7 @@ function iconSVG(id){
   case 'snake':return tile('#22a45d',`<path d="M26 72H58a13 13 0 0 0 0-26H42a13 13 0 0 1 0-26H70" ${gl('#ffffff',10)}/><circle cx="74" cy="24" r="4" ${fl('#ffffff')}/>`);
   case 'g2048':return tile('#f97316',`<rect x="24" y="24" width="52" height="52" rx="14" ${gl('#ffffff',6)}/><text x="50" y="58" text-anchor="middle" font-size="22" font-weight="800" style="fill:${F('#ffffff')}">2048</text>`);
   case 'draw':return tile('#ec4899',`<g transform="rotate(45 50 50)"><rect x="43" y="20" width="14" height="44" rx="3" ${fl('#ffffff')}/><path d="M43 66h14l-7 14z" ${fl('#ffffff')} opacity=".6"/></g>`);
-  case 'photos':return tile('#8b5cf6',`<rect x="24" y="28" width="52" height="44" rx="9" ${gl('#ffffff',6)}/><circle cx="40" cy="42" r="5" ${fl('#ffffff')}/><path d="M76 62L62 48 34 72" ${gl('#ffffff',6)}/>`);
+  case 'photos':return mk48('url(#gx)','<circle cx="33" cy="15" r="5" fill="#fff" fill-opacity=".6"/><path d="M5 39l13-15 8 9 6-6 11 12z" fill="#fff"/>');
   }
   return '';
 }
@@ -691,7 +760,7 @@ function iconSVG(id){
    Contoh:
      google:'data:image/png;base64,AAAA...',
      youtube:'data:image/png;base64,BBBB...'
-   Kunci yang bisa dipakai: google, youtube, flexstore, set, phone, msg,
+   Kunci yang bisa dipakai: play, meet, google, youtube, flexstore, set, phone, msg,
    chrome, cam, calc, notes, cal, clock, term, snake, g2048, draw, photos
    Kosongkan (biarkan {}) untuk memakai ikon bawaan Flex OS.
    ===================================================================== */
@@ -704,7 +773,6 @@ const memIcons={};
 const userIcon=id=>MY_ICONS[id]||memIcons[id]||store.get('icons',{})[id]||'';
 const iconHTML=id=>userIcon(id)
   ?`<span class="icon"><img src="${userIcon(id)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:inherit"></span>`
-  :id==='flexstore'?'<span class="icon ic-flex"></span>'
   :`<span class="icon">${iconSVG(id)}</span>`;
 
 /* ---------- ticker ---------- */
@@ -764,7 +832,9 @@ const STORE_APPS=[
   ['photos','Galeri','Foto dan sketsa kamu']
 ];
 const APPS={
+  play:{name:'Play Store',mk:(...a)=>mkWeb('play',...a)},
   google:{name:'Google',mk:(...a)=>mkWeb('google',...a)},
+  meet:{name:'Google Meet',mk:(...a)=>mkWeb('meet',...a)},
   youtube:{name:'YouTube',mk:(...a)=>mkWeb('youtube',...a)},
   flexstore:{name:'Flex Apps Store',mk:(...a)=>mkStore(...a)},
   set:{name:'Setelan',mk:(...a)=>mkSet(...a)},
@@ -782,16 +852,16 @@ const APPS={
   draw:{name:'Sketsa',mk:(...a)=>mkDraw(...a)},
   photos:{name:'Galeri',mk:(...a)=>mkPhotos(...a)}
 };
-const BASE=['google','youtube','flexstore','set','phone','msg','chrome','cam'];
+const BASE=['play','youtube','google','meet','flexstore','photos','set','phone','msg','chrome','cam'];
 const DOCK=['phone','msg','chrome','cam'];
 const LABEL={flexstore:'Flex Apps'};
 const nm=id=>LABEL[id]||APPS[id].name;
 let installed=store.get('installed',[]).filter(id=>APPS[id]);
-const avail=()=>BASE.concat(installed);
-const GRID_BASE=['google','youtube','flexstore','set'];
+const avail=()=>[...new Set(BASE.concat(installed))];
+const GRID_BASE=['play','youtube','google','meet','flexstore','photos','set'];
 const appBtn=(id,label=true)=>`<button class="app" data-app="${id}" aria-label="${esc(nm(id))}">${iconHTML(id)}${label?`<span>${esc(nm(id))}</span>`:''}</button>`;
 function renderHomeGrid(){
-  $('#grid').innerHTML=GRID_BASE.concat(installed).map(id=>appBtn(id)).join('');
+  $('#grid').innerHTML=GRID_BASE.concat(installed.filter(i=>!GRID_BASE.includes(i))).map(id=>appBtn(id)).join('');
   renderDrawer($('#drw-q').value||'');
 }
 function refreshIcons(){
@@ -987,7 +1057,7 @@ $('#lk-torch').innerHTML=I.torch;$('#lk-cam').innerHTML=I.cam;
 let notifCleared=false;
 function notifList(){
   if(notifCleared)return[];
-  const out=[{icon:'flexstore',app:'Flex OS',time:'sekarang',text:'Selamat datang di Flex OS 2. Pasang aplikasi dari Flex Apps Store.'}];
+  const out=[{icon:'flexstore',app:'Flex OS',time:'sekarang',text:'Selamat datang di Hello Flex UI 4. Pasang aplikasi dari Flex Apps Store.'}];
   const notes=store.get('notes',null),first=notes&&notes[0]?notes[0].body.split('\n')[0]:'';
   if(first)out.push({icon:'notes',app:'Catatan',time:'tersimpan',text:first.slice(0,80)});
   return out;
@@ -1111,7 +1181,7 @@ function showStep(n){
   if(cur&&cur!==nx){cur.classList.add('out');cur.classList.remove('on');setTimeout(()=>cur.classList.remove('out'),600)}
   nx.classList.add('on');setupStep=n;
   const btn=$('#oo-next');
-  btn.classList.toggle('gone',n===3);
+  btn.classList.toggle('gone',n===3);btn.textContent=n===1?'Oke':'Lanjutkan';
   btn.disabled=n===2&&!$('#oo-agree').checked;
   if(n===0)startHello();else stopHello();
 }
@@ -1124,13 +1194,13 @@ function startHello(){
 }
 function stopHello(){if(helloT){clearInterval(helloT);helloT=null}}
 function startSetup(){
-  setupActive=true;setupBusy=false;os.classList.add('setup');
+  setupActive=true;setupBusy=false;os.classList.add('setup');renderLangs();
   $('#oo-agree').checked=false;showStep(0);
 }
-function setupBack(){if(setupBusy||setupStep===0||setupStep===3)return;showStep(setupStep-1)}
+function setupBack(){if(setupBusy||setupStep===0||setupStep===3)return;showStep(setupStep===1?4:setupStep===4?0:setupStep-1)}
 function finishSetup(){
   stopHello();setupBusy=true;
-  const msgs=['Menyiapkan Flex OS 2...','Menerapkan tema...','Hampir selesai...'];
+  const msgs=['Menyiapkan Hello Flex UI 4...','Menerapkan tema...','Hampir selesai...'];
   const t=$('#oo-ltxt');let k=0;t.textContent=msgs[0];
   const iv=setInterval(()=>{k=Math.min(msgs.length-1,k+1);t.textContent=msgs[k]},1000);
   setTimeout(()=>{
@@ -1143,7 +1213,8 @@ function finishSetup(){
 $('#oo-agree').addEventListener('change',()=>{$('#oo-next').disabled=!$('#oo-agree').checked});
 $('#oo-next').addEventListener('click',e=>{
   if(setupBusy)return;
-  if(setupStep===0){
+  if(setupStep===0){showStep(4)}
+  else if(setupStep===4){
     const r=e.currentTarget.getBoundingClientRect(),o=os.getBoundingClientRect();
     confetti(r.left+r.width/2-o.left,r.top-o.top);
     setTimeout(()=>{showStep(1);const t=$('.oo-title');const q=t.getBoundingClientRect();confetti(q.left+q.width/2-o.left,q.top+q.height/2-o.top)},650);
@@ -1160,7 +1231,7 @@ function runBoot(){
   $('#lk-ico').innerHTML=I.lock;renderLockNotes();refreshEvents();
   boot.classList.remove('off','run');void boot.offsetWidth;boot.classList.add('run');
   const t0=bootT=Date.now();
-  setTimeout(()=>{if(bootT===t0){booted=true;boot.classList.add('off');if(!store.get('setupDone',false))startSetup()}},3900);
+  setTimeout(()=>{if(bootT===t0){booted=true;boot.classList.add('off');if(!store.get('setupDone',false))startSetup()}},9300);
 }
 function shutdown(){closeOverlays();booted=false;$('#shut').classList.add('on')}
 $('#shut-btn').innerHTML=I.power2;
@@ -1333,7 +1404,7 @@ function mkTerm(b,ctx){
     reboot(){setTimeout(runBoot,200)},
     shutdown(){setTimeout(shutdown,200)},
     neofetch(){
-      const info=[`${user}`,'-----------','Perangkat: Flex Test Phone OS','OS: Flex OS 2','Android: 18 Beta 1','Chipset: Flex X1','RAM: 16 GB · 512 GB','Shell: flexsh','Layar: '+innerWidth+'x'+innerHeight,'Tema: '+(S.look==='dark'?'Gelap':'Terang')+'','Wallpaper: '+WALLS[S.wall],'Aplikasi: '+Object.keys(APPS).length,'Bahasa: '+(navigator.language||'id'),'Zona waktu: '+Intl.DateTimeFormat().resolvedOptions().timeZone];
+      const info=[`${user}`,'-----------','Perangkat: Flex Test Phone OS','OS: Hello Flex UI 4','Android: 14','Chipset: Flex X1','RAM: 16 GB · 512 GB','Shell: flexsh','Layar: '+innerWidth+'x'+innerHeight,'Tema: '+(S.look==='dark'?'Gelap':'Terang')+'','Wallpaper: '+WALLS[S.wall],'Aplikasi: '+Object.keys(APPS).length,'Bahasa: '+(navigator.language||'id'),'Zona waktu: '+Intl.DateTimeFormat().resolvedOptions().timeZone];
       print(info.map((l,i)=>(logo[i]||'').padEnd(20)+l).join('\n'));
     }
   };
@@ -1349,7 +1420,7 @@ function mkTerm(b,ctx){
     else if(e.key==='l'&&e.ctrlKey){e.preventDefault();out.innerHTML=''}
   });
   box.addEventListener('click',()=>{if(!getSelection().toString())inp.focus()});
-  print('Flex OS 2 · flexsh\nKetik "help" untuk melihat perintah.','dim');
+  print('Hello Flex UI 4 · flexsh\nKetik "help" untuk melihat perintah.','dim');
   setTimeout(()=>inp.focus(),650);
 }
 /* ================= Snake ================= */
@@ -1563,6 +1634,7 @@ function mkWeb(kind,b,ctx){
     google:{h:'Google',ph:'Cari di web',btn:'Cari',note:'Hasil pencarian terbuka di tab baru.',url:q=>'https://www.google.com/search?q='+encodeURIComponent(q),home:'https://www.google.com'},
     youtube:{h:'YouTube',ph:'Cari video',btn:'Cari',note:'Video diputar di tab baru, bukan di dalam Flex OS.',url:q=>'https://www.youtube.com/results?search_query='+encodeURIComponent(q),home:'https://www.youtube.com'},
     play:{h:'Play Store',ph:'Cari aplikasi',btn:'Cari',note:'Untuk aplikasi Flex, buka Flex Apps Store dari layar utama.',url:q=>'https://play.google.com/store/search?c=apps&q='+encodeURIComponent(q),home:'https://play.google.com/store'},
+    meet:{h:'Google Meet',ph:'Masukkan kode rapat',btn:'Gabung',note:'Rapat terbuka di tab baru.',url:q=>'https://meet.google.com/'+encodeURIComponent(q.trim()),home:'https://meet.google.com'},
     chrome:{h:'Chrome',ph:'Cari atau ketik alamat web',btn:'Buka',note:'Situs terbuka di tab baru karena batasan browser.',url:q=>/^[^\s]+\.[a-z]{2,}([\/?#].*)?$/i.test(q.trim())?(/^https?:\/\//i.test(q.trim())?q.trim():'https://'+q.trim()):'https://www.google.com/search?q='+encodeURIComponent(q),home:'https://www.google.com'}
   }[kind];
   const uid=Date.now();
@@ -1711,24 +1783,95 @@ const DEVICE='Flex Test Phone OS';
 function aboutHTML(){
   const tz=(()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone}catch(e){return '-'}})();
   const groups=[
-    ['Info telepon',[['Nama perangkat',DEVICE],['Model','C71'],['Nomor handphone','JYGYHJPBLA ID/A'],['Versi Android','18 Beta 1'],['Versi Flex OS','Flex OS 2'],['Platform','Flex Platform'],['Pembaruan keamanan Android','5 Desember 2026'],['Nomor build','FLEX2.261205.001']]],
+    ['Info telepon',[['Nama perangkat',DEVICE],['Model','C71'],['Nomor handphone','JYGYHJPBLA ID/A'],['Versi Android','14'],['Versi Flex OS','Hello Flex UI 4'],['Platform','Flex Platform'],['Pembaruan keamanan Android','5 Desember 2026'],['Nomor build','FLEX2.261205.001']]],
     ['Spesifikasi',[['Chipset','mesin tidak diketahui (terdeteksi handphone demo)'],['RAM','mesin tidak diketahui (terdeteksi handphone demo)'],['Penyimpanan','mesin tidak diketahui (terdeteksi handphone demo)'],['Layar','mesin tidak diketahui (terdeteksi handphone demo)'],['Kamera belakang','mesin tidak diketahui (terdeteksi handphone demo)'],['Kamera depan','mesin tidak diketahui (terdeteksi handphone demo)'],['Baterai','mesin tidak diketahui (terdeteksi handphone demo)'],['Pengisian','mesin tidak diketahui (terdeteksi handphone demo)'],['Konektivitas','mesin tidak diketahui (terdeteksi handphone demo)'],['Bodi','mesin tidak diketahui (terdeteksi handphone demo)']]],
     ['Sesi ini',[['Bahasa',navigator.language||'-'],['Zona waktu',tz],['Aplikasi terpasang',String(avail().length)]]]
   ];
-  return `<div class="dv-hero"><div class="ad-b" role="img" aria-label="Android 18 Beta 1"><span>18</span><small>Beta 1</small></div><h2>Android 18 Beta 1</h2><p>${DEVICE} · Flex OS 2</p></div>`+
+  return `<div class="dv-hero"><div class="ad-b" role="img" aria-label="Android 14"><span>14</span><small>Flex</small></div><h2>Android 14</h2><p>${DEVICE} · Hello Flex UI 4</p></div>`+
     groups.map(([t,rows])=>`<div class="dv-t">${t}</div><div class="dv-g">${rows.map(([k,v])=>`<div><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('')}</div>`).join('')+
     `<p class="dv-n">Spesifikasi perangkat ini tidak terdeteksi karena ini hanya demo Flex OS.</p>`;
 }
+const LG=[['Bahasa Indonesia','Indonesian'],['English','English'],['Español','Spanish'],['Français','French'],['Deutsch','German'],['日本語','Japanese'],['中文','Chinese']],LC=['id','en','es','fr','de','ja','zh'];
+const TM=new Map(`Setelan|Settings|Ajustes|Paramètres|Einstellungen|設定|设置
+Telepon|Phone|Teléfono|Téléphone|Telefon|電話|电话
+Pesan|Messages|Mensajes|Messages|Nachrichten|メッセージ|信息
+Kamera|Camera|Cámara|Appareil photo|Kamera|カメラ|相机
+Galeri|Gallery|Galería|Galerie|Galerie|ギャラリー|相册
+Login akun|Account login|Iniciar sesión|Connexion au compte|Konto-Anmeldung|アカウントログイン|账号登录
+SIM telepon|Phone SIM|SIM del teléfono|SIM du téléphone|Telefon-SIM|電話のSIM|手机SIM卡
+Bahasa|Language|Idioma|Langue|Sprache|言語|语言
+Kustomisasi|Personalization|Personalización|Personnalisation|Personalisierung|カスタマイズ|个性化
+Wallpaper|Wallpaper|Fondo de pantalla|Fond d’écran|Hintergrund|壁紙|壁纸
+Update sistem|System update|Actualización del sistema|Mise à jour système|Systemupdate|システムアップデート|系统更新
+Navigasi sistem|System navigation|Navegación del sistema|Navigation système|Systemnavigation|システムナビゲーション|系统导航
+Tentang telepon|About phone|Acerca del teléfono|À propos du téléphone|Über das Telefon|端末情報|关于手机
+Sistem|System|Sistema|Système|System|システム|系统
+Mode|Mode|Modo|Mode|Modus|モード|模式
+Terang|Light|Claro|Clair|Hell|ライト|浅色
+Gelap|Dark|Oscuro|Sombre|Dunkel|ダーク|深色
+Warna aksen|Accent color|Color de énfasis|Couleur d’accent|Akzentfarbe|アクセントカラー|强调色
+Ikon|Icons|Iconos|Icônes|Symbole|アイコン|图标
+Berwarna|Colorful|Colorido|Coloré|Farbig|カラフル|彩色
+Bertema|Themed|Con tema|Thématique|Thematisch|テーマ|主题色
+Bulat|Round|Redondo|Rond|Rund|円形|圆形
+Kotak|Square|Cuadrado|Carré|Quadrat|四角|方形
+Ikon aplikasi|App icons|Iconos de apps|Icônes d’applis|App-Symbole|アプリアイコン|应用图标
+Kecerahan|Brightness|Brillo|Luminosité|Helligkeit|明るさ|亮度
+Ganti|Change|Cambiar|Changer|Ändern|変更|更换
+Reset|Reset|Restablecer|Réinitialiser|Zurücksetzen|リセット|重置
+Navigasi 3 tombol|3-button navigation|Navegación con 3 botones|Navigation à 3 boutons|3-Tasten-Navigation|3ボタンナビゲーション|三按钮导航
+Navigasi gestur|Gesture navigation|Navegación por gestos|Navigation par gestes|Gestennavigation|ジェスチャーナビゲーション|手势导航
+Kunci layar|Lock screen|Bloquear pantalla|Verrouiller l’écran|Bildschirm sperren|画面ロック|锁屏
+Mulai ulang|Restart|Reiniciar|Redémarrer|Neustart|再起動|重启
+Hapus data|Erase data|Borrar datos|Effacer les données|Daten löschen|データを消去|清除数据
+Ulangi pengaturan awal|Redo setup|Repetir configuración|Refaire la configuration|Einrichtung wiederholen|初期設定をやり直す|重新设置
+Lanjutkan|Continue|Continuar|Continuer|Weiter|続行|继续
+Oke|OK|OK|OK|OK|OK|好
+Pilih bahasa|Select language|Seleccionar idioma|Choisir la langue|Sprache wählen|言語を選択|选择语言
+Terhubung|Connected|Conectado|Connecté|Verbunden|接続済み|已连接
+Sistem Anda sudah terbaru|Your system is up to date|Tu sistema está actualizado|Votre système est à jour|Ihr System ist aktuell|システムは最新です|系统已是最新
+Keamanan dan privasi|Security and privacy|Seguridad y privacidad|Sécurité et confidentialité|Sicherheit und Datenschutz|セキュリティとプライバシー|安全和隐私
+Setujui keamanan dan privasi|I accept security and privacy|Acepto seguridad y privacidad|J’accepte sécurité et confidentialité|Ich akzeptiere Sicherheit und Datenschutz|セキュリティとプライバシーに同意|同意安全和隐私
+Sederhana, cepat, dan milikmu.|Simple, fast, and yours.|Simple, rápido y tuyo.|Simple, rapide et à vous.|Einfach, schnell und deins.|シンプルで速く、あなただけの。|简单、快速、属于你。
+Agar Hello Flex UI 4 berjalan dengan baik, kami membutuhkan izin berikut:|To run Hello Flex UI 4 properly, we need the following permissions:
+Foto dan penyimpanan|Photos and storage
+Data penggunaan|Usage data
+Kami akan mengakses kamera untuk mengambil foto dan sketsa.|We will access the camera to take photos and sketches.
+Kami akan membaca dan menyimpan gambar di galeri perangkat ini.|We will read and save images in this device’s gallery.
+Kami akan membaca pengaturan tema dan aplikasi yang kamu pasang agar tampilan tetap sama.|We will read your theme settings and installed apps to keep the look the same.
+Ini hanya simulasi. Tidak ada data yang dikirim ke mana pun.|This is only a simulation. No data is sent anywhere.
+Menyiapkan Hello Flex UI 4...|Setting up Hello Flex UI 4...
+Menerapkan tema...|Applying theme...
+Hampir selesai...|Almost done...`.split('\n').map(r=>{const a=r.split('|');return [a[0],a]}));
+let LI=store.get('lang',store.get('setupDone',false)?0:1);
+const trOf=(o)=>{const r=TM.get(o);return LI?(r[LI]||r[1]||o):o};
+function trText(n){const v=n.nodeValue;if(!v||!v.trim())return;if(n._o!==undefined&&v.trim()!==trOf(n._o))n._o=undefined;
+  if(n._o===undefined){const k=v.trim();if(!TM.has(k))return;n._o=k}
+  const m=v.match(/^(\s*)[\s\S]*?(\s*)$/),nv=m[1]+trOf(n._o)+m[2];if(v!==nv)n.nodeValue=nv}
+function trAll(r){const w=document.createTreeWalker(r||document.body,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode())trText(n)}
+new MutationObserver(ms=>ms.forEach(m=>{m.addedNodes.forEach(a=>a.nodeType===3?trText(a):a.nodeType===1&&trAll(a));if(m.type==='characterData')trText(m.target)})).observe(document.body,{childList:true,subtree:true,characterData:true});
+function setLang(i){LI=i;store.set('lang',i);document.documentElement.lang=LC[i];trAll()}
+const SIC={user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',wifi:'<path d="M2 9a15 15 0 0 1 20 0M5 12.5a10.5 10.5 0 0 1 14 0M8.5 16a5.5 5.5 0 0 1 7 0"/><circle cx="12" cy="19.5" r="1" fill="currentColor"/>',sim:'<path d="M8 3h6l4 4v14H8z"/><rect x="10.5" y="12" width="5" height="6"/>',globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',img:'<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.5"/><path d="M4 18l5-5 4 4 3-3 4 4"/>',dl:'<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>'};
+const SI=n=>`<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${SIC[n]}</svg>`;
+function renderLangs(){$('#oo-langs').innerHTML=LG.map((l,i)=>`<button class="st-row" data-lg="${i}"><span class="st-ri">${SI('globe')}</span><span><b>${l[0]}</b><small>${l[1]}</small></span><span class="rd${i===LI?' on':''}"></span></button>`).join('')}
+$('#oo-langs').addEventListener('click',e=>{const b=e.target.closest('[data-lg]');if(b){setLang(+b.dataset.lg);renderLangs()}});
+trAll();
 function mkSet(b,ctx){
   const stat=t=>{const n=b.querySelector('#ic-status');if(n)n.textContent='Status: '+t};
-  const uid=Date.now();let view='main';
+  const uid=Date.now();let view='main',slide='';
   const rows=()=>[
-    ['theme','Kustomisasi tema dan wallpaper',(S.look==='dark'?'Gelap':'Terang')+' · '+(S.wall==='custom'?'Wallpaper kamu':WALLS[S.wall]),I.palette],
+    ['account','Login akun','Flex ID',SI('user')],
+    ['wifi','Wi‑Fi','Flex_5G',SI('wifi')],
+    ['sim','SIM telepon','SIM 1 · 5G',SI('sim')],
+    ['lang','Bahasa',LG[LI][0],SI('globe')],
+    ['theme','Kustomisasi',(S.look==='dark'?'Gelap':'Terang'),I.palette],
+    ['wall','Wallpaper',S.wall==='custom'?'Wallpaper kamu':WALLS[S.wall],SI('img')],
+    ['update','Update sistem','Hello Flex UI 4',SI('dl')],
     ['nav','Navigasi sistem',S.nav==='3'?'Navigasi 3 tombol':'Navigasi gestur',I.gesture],
-    ['about','Tentang telepon','Android 18 Beta 1 · Flex OS 2',I.phone],
+    ['about','Tentang telepon','Android 14 · Hello Flex UI 4',I.phone],
     ['system','Sistem','Kunci, mulai ulang, hapus data',I.redo]
   ];
-  const titles={account:'Akun',main:'Setelan',theme:'Kustomisasi tema dan wallpaper',nav:'Navigasi sistem',about:'Tentang telepon',system:'Sistem'};
+  const titles={account:'Login akun',main:'Setelan',theme:'Kustomisasi',wall:'Wallpaper',wifi:'Wi‑Fi',sim:'SIM telepon',lang:'Bahasa',update:'Update sistem',nav:'Navigasi sistem',about:'Tentang telepon',system:'Sistem'};
   function render(){
     ctx.setTitle(titles[view]);
     let h='<div class="st">';
@@ -1738,9 +1881,8 @@ function mkSet(b,ctx){
       h+=`<div class="ac-big">${avH('ac-av big')}<b>sava</b><em class="gold">developer</em><div class="ac-b"><span class="pill pri fpick">Ganti foto<input id="av-${uid}" type="file" accept="image/*" data-av="1"></span>${av?'<button class="pill" data-avreset="1">Hapus foto</button>':''}</div></div>
       <div class="st-list"><div class="st-row"><span><b>Nama</b><small>sava</small></span></div><div class="st-row"><span><b>Peran</b><small>Developer Flex OS</small></span></div><div class="st-row"><span><b>Perangkat</b><small>Flex Test Phone OS</small></span></div></div>`;
     }else if(view==='main'){
-      h+=`<button class="ac-card" data-go="account">${avH('ac-av')}<span><b>sava</b><em class="gold">developer</em></span><span class="ac-ch">›</span></button>
-      <div class="st-list">${rows().map(([k,t,s,ic])=>`<button class="st-row" data-go="${k}"><span class="st-ri">${ic}</span><span><b>${t}</b><small>${esc(s)}</small></span></button>`).join('')}</div>`;
-    }else if(view==='theme'){
+      h+=`<div class="st-list">${rows().map(([k,t,s,ic])=>`<button class="st-row" data-go="${k}"><span class="st-ri">${ic}</span><span><b>${t}</b><small>${esc(s)}</small></span></button>`).join('')}</div>`;
+    }else if(view==='theme'||view==='wall'){
       const wi=store.get('wallimg',null);
       h+=`<div class="pv" data-wall="${S.wall==='custom'&&wi?'custom':(WALLS[S.wall]?S.wall:'gunung')}"><div class="pv-i">${['google','phone','cam','set'].map(iconHTML).join('')}</div><div class="pv-p"></div></div>
       <h4>Mode</h4><div class="seg" id="st-look"><button data-v="light" class="${S.look==='light'?'on':''}">Terang</button><button data-v="dark" class="${S.look==='dark'?'on':''}">Gelap</button></div>
@@ -1752,16 +1894,24 @@ function mkSet(b,ctx){
       <p class="ic-n" id="ic-status">Status: menunggu pilihan gambar</p>
       <h4>Wallpaper</h4><div class="wp-g">${Object.entries(WALLS).map(([k,n])=>`<button data-wall="${k}" data-w="${k}" class="${S.wall===k?'on':''}"><span>${n}</span></button>`).join('')}${wi?`<button data-w="custom" class="${S.wall==='custom'?'on':''}" style="background-image:url('${wi}')"><span>Galeri</span></button>`:''}<span class="wp-add fpick">+<input id="wp-f-${uid}" type="file" accept="image/*"></span></div>
       <h4><label for="st-br-${uid}">Kecerahan</label></h4><input type="range" id="st-br-${uid}" data-r="bright" min="20" max="100" value="${Math.round(S.bright*100)}">`;
+      {const a=h.indexOf('<h4>Mode</h4>'),w=h.indexOf('<h4>Wallpaper</h4>');h=view==='theme'?h.slice(0,w):h.slice(0,a)+h.slice(w)}
+    }else if(view==='wifi'||view==='sim'){
+      h+=`<div class="st-list">${(view==='wifi'?[['Flex_5G','Terhubung'],['Rumah_2.4G','·'],['Kantor','·']]:[['SIM 1','Flex Mobile · 5G'],['SIM 2','—']]).map((r,i)=>`<button class="st-row"><span class="st-ri">${SI(view)}</span><span><b>${r[0]}</b><small>${r[1]}</small></span><span class="rd${i?'':' on'}"></span></button>`).join('')}</div>`;
+    }else if(view==='lang'){
+      h+=`<div class="st-list">${LG.map((l,i)=>`<button class="st-row" data-lg="${i}"><span class="st-ri">${SI('globe')}</span><span><b>${l[0]}</b><small>${l[1]}</small></span><span class="rd${i===LI?' on':''}"></span></button>`).join('')}</div>`;
+    }else if(view==='update'){
+      h+=`<div class="st-list"><div class="st-row"><span class="st-ri">${SI('dl')}</span><span><b>Hello Flex UI 4</b><small>Sistem Anda sudah terbaru</small></span></div></div>`;
     }else if(view==='nav'){
       h+=`<div class="st-list"><button class="st-row" data-nav="3"><span class="st-ri">${I.nRec}</span><span><b>Navigasi 3 tombol</b><small>Kembali, beranda, dan aplikasi terbaru (gaya AOSP)</small></span><span class="rd${S.nav==='3'?' on':''}"></span></button><button class="st-row" data-nav="pill"><span class="st-ri">${I.gesture}</span><span><b>Navigasi gestur</b><small>Pil di bawah: ketuk untuk beranda, geser ke atas untuk laci, tahan untuk aplikasi terbaru</small></span><span class="rd${S.nav==='pill'?' on':''}"></span></button></div>`;
     }else if(view==='about'){h+=aboutHTML()}
     else{h+=`<div class="st-btns"><button class="pill" data-a="lock">Kunci layar</button><button class="pill" data-a="reboot">Mulai ulang</button><button class="pill" data-a="redo">Ulangi pengaturan awal</button><button class="pill red" data-a="reset">Hapus data</button></div>`}
-    b.innerHTML=h+'</div>';
+    b.innerHTML=h+'</div>';if(slide){b.firstElementChild.classList.add(slide);slide=''}
   }
   let armed=false;
   b.addEventListener('click',e=>{
     const avr=e.target.closest('[data-avreset]');if(avr){store.set('avatar',null);render();toast('Foto dihapus');return}
-    const g=e.target.closest('.st-row[data-go],.ac-card[data-go]');if(g){view=g.dataset.go;render();b.scrollTop=0;return}
+    const g=e.target.closest('.st-row[data-go],.ac-card[data-go]');const lgb=e.target.closest('[data-lg]');if(lgb){setLang(+lgb.dataset.lg);render();return}
+    if(g){view=g.dataset.go;slide='sl';render();b.scrollTop=0;return}
     const v=e.target.closest('#st-look button');if(v){S.look=v.dataset.v;saveS();applySettings();render();return}
     const hu=e.target.closest('[data-hue]');if(hu){S.hue=+hu.dataset.hue;saveS();applySettings();render();return}
     const ic=e.target.closest('#st-ic button');if(ic){S.themed=ic.dataset.t==='1';saveS();applySettings();render();return}
@@ -1776,7 +1926,7 @@ function mkSet(b,ctx){
     if(k==='redo'){store.set('setupDone',false);runBoot()}
     if(k==='reset'){
       if(!armed){armed=true;a.textContent='Ketuk lagi untuk menghapus';setTimeout(()=>{armed=false;a.textContent='Hapus data'},3000);return}
-      try{Object.keys(localStorage).filter(z=>z.startsWith('flexos2:')).forEach(z=>localStorage.removeItem(z))}catch(_){}
+      try{Object.keys(localStorage).filter(z=>z.startsWith('flexui4:')).forEach(z=>localStorage.removeItem(z))}catch(_){}
       location.reload();
     }
   });
@@ -1807,7 +1957,7 @@ function mkSet(b,ctx){
     }
   });
   render();
-  return{back(){if(view!=='main'){view='main';render();return true}return false}};
+  return{back(){if(view!=='main'){view='main';slide='sr';render();return true}return false}};
 }
 
 /* ================= fullscreen ================= */
